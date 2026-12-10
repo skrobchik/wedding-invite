@@ -43,97 +43,90 @@
        id="rect1"
        width="82.169556"
        height="161.5537"
-       x="29.24679"
-       y="378.81558" />
+       x="43.62651"
+       y="376.18734" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3"
        width="82.169556"
        height="161.5537"
-       x="184.33708"
-       y="269.72757" />
+       x="198.22537"
+       y="270.41049" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6"
        width="82.169556"
        height="161.5537"
-       x="183.35422"
-       y="475.23193" />
+       x="198.22537"
+       y="481.96419" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6-2"
-       width="82.169556"
-       height="161.5537"
-       x="-775.48627"
-       y="147.15999"
-       transform="rotate(-90)" />
+       width="161.5537"
+       height="82.169556"
+       x="158.53329"
+       y="693.51789" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6-2-5"
-       width="82.169556"
-       height="161.5537"
-       x="-221.6566"
-       y="139.28552"
-       transform="rotate(-90)" />
+       width="161.5537"
+       height="82.169556"
+       x="158.53329"
+       y="138.24093" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-5"
        width="82.169556"
        height="161.5537"
-       x="-735.69458"
-       y="-535.1087"
-       transform="scale(-1)" />
+       x="667.90474"
+       y="376.18734" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-0"
        width="82.169556"
        height="161.5537"
-       x="-580.60425"
-       y="-644.19672"
-       transform="scale(-1)" />
+       x="513.30589"
+       y="481.96419" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6-3"
        width="82.169556"
        height="161.5537"
-       x="-581.5871"
-       y="-438.69232"
-       transform="scale(-1)" />
+       x="513.30589"
+       y="270.41049" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6-2-6"
-       width="82.169556"
-       height="161.5537"
-       x="138.43797"
-       y="-617.78137"
-       transform="rotate(90)" />
+       width="161.5537"
+       height="82.169556"
+       x="473.61382"
+       y="138.24093" />
     <rect
        style="fill:none;stroke:#000000;stroke-width:0.699858"
        id="rect1-3-6-2-5-1"
-       width="82.169556"
-       height="161.5537"
-       x="692.2677"
-       y="-625.65582"
-       transform="rotate(90)" />
+       width="161.5537"
+       height="82.169556"
+       x="473.61382"
+       y="693.51789" />
     <text
        xml:space="preserve"
        style="writing-mode:lr-tb;direction:ltr;fill:none;stroke:#000000"
-       x="140.66315"
-       y="130.91422"
+       x="159.91092"
+       y="129.66811"
        id="text1"><tspan
          sodipodi:role="line"
          id="tspan1"
-         x="140.66315"
-         y="130.91422">Alice</tspan></text>
+         x="159.91092"
+         y="129.66811">Alice</tspan></text>
     <text
        xml:space="preserve"
        style="writing-mode:lr-tb;direction:ltr;fill:none;stroke:#000000"
-       x="194.97861"
-       y="125.34339"
+       x="214.22638"
+       y="124.09728"
        id="text2"><tspan
          sodipodi:role="line"
          id="tspan2"
-         x="194.97861"
-         y="125.34339">Bob</tspan></text>
+         x="214.22638"
+         y="124.09728">Bob</tspan></text>
   </g>
 </svg>
