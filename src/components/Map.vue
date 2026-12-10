@@ -1,5 +1,10 @@
+<script setup>
+import mapSvg from '../assets/map.svg'
+</script>
+
 <template>
-
-this is a map
-
+    <h1>
+        Mapa de asientos
+    </h1>
+    <img :src="mapSvg">
 </template>

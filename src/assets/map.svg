@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 793.70081 1122.5197"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="map.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.7180275"
+     inkscape:cx="355.1396"
+     inkscape:cy="438.70186"
+     inkscape:window-width="1692"
+     inkscape:window-height="1059"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1"
+       width="82.169556"
+       height="161.5537"
+       x="29.24679"
+       y="378.81558" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3"
+       width="82.169556"
+       height="161.5537"
+       x="184.33708"
+       y="269.72757" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6"
+       width="82.169556"
+       height="161.5537"
+       x="183.35422"
+       y="475.23193" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6-2"
+       width="82.169556"
+       height="161.5537"
+       x="-775.48627"
+       y="147.15999"
+       transform="rotate(-90)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6-2-5"
+       width="82.169556"
+       height="161.5537"
+       x="-221.6566"
+       y="139.28552"
+       transform="rotate(-90)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-5"
+       width="82.169556"
+       height="161.5537"
+       x="-735.69458"
+       y="-535.1087"
+       transform="scale(-1)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-0"
+       width="82.169556"
+       height="161.5537"
+       x="-580.60425"
+       y="-644.19672"
+       transform="scale(-1)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6-3"
+       width="82.169556"
+       height="161.5537"
+       x="-581.5871"
+       y="-438.69232"
+       transform="scale(-1)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6-2-6"
+       width="82.169556"
+       height="161.5537"
+       x="138.43797"
+       y="-617.78137"
+       transform="rotate(90)" />
+    <rect
+       style="fill:none;stroke:#000000;stroke-width:0.699858"
+       id="rect1-3-6-2-5-1"
+       width="82.169556"
+       height="161.5537"
+       x="692.2677"
+       y="-625.65582"
+       transform="rotate(90)" />
+    <text
+       xml:space="preserve"
+       style="writing-mode:lr-tb;direction:ltr;fill:none;stroke:#000000"
+       x="140.66315"
+       y="130.91422"
+       id="text1"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         x="140.66315"
+         y="130.91422">Alice</tspan></text>
+    <text
+       xml:space="preserve"
+       style="writing-mode:lr-tb;direction:ltr;fill:none;stroke:#000000"
+       x="194.97861"
+       y="125.34339"
+       id="text2"><tspan
+         sodipodi:role="line"
+         id="tspan2"
+         x="194.97861"
+         y="125.34339">Bob</tspan></text>
+  </g>
+</svg>
