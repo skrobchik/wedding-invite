@@ -34,9 +34,6 @@ onBeforeUnmount(() => {
     <header class="section-intro">
       <p class="eyebrow">Distribución del salón</p>
       <h1 class="section-heading">Mapa de asientos</h1>
-      <p class="section-subtitle">
-        Pellizca y desliza para ubicar tu mesa.
-      </p>
       <EditorialDivider class="section-divider" />
     </header>
 
