@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import PaperTexture from './components/PaperTexture.vue'
 import SectionAtmosphere from './components/SectionAtmosphere.vue'
 import EditorialDivider from './components/EditorialDivider.vue'
@@ -11,6 +11,8 @@ type TabKey = 'ticket' | 'itinerary' | 'map'
 
 const CODE_QUERY_PARAM = 'code'
 const ACCESS_CODE = 'kd'
+const COMPACT_HEIGHT_THRESHOLD = 580
+const KEYBOARD_OPEN_DELTA = 120
 
 const tabs: { key: TabKey; label: string }[] = [
   { key: 'ticket', label: 'Boleto' },
@@ -46,20 +48,160 @@ const codeInput = ref('')
 const isUnlocked = ref(readUnlockedFromUrl())
 const formError = ref('')
 
+const gateScrollRef = ref<HTMLElement | null>(null)
+const codeInputRef = ref<HTMLInputElement | null>(null)
+const submitBtnRef = ref<HTMLButtonElement | null>(null)
+const isGateCompact = ref(false)
+const gateViewportHeight = ref<number | null>(null)
+const gateViewportOffsetTop = ref(0)
+
+const gateScreenStyle = computed(() => {
+  if (gateViewportHeight.value === null) return undefined
+  return {
+    height: `${gateViewportHeight.value}px`,
+    top: `${gateViewportOffsetTop.value}px`,
+  }
+})
+
+let lastViewportWidth = 0
+let baselineViewportHeight = 0
+let expandCompactTimer: number | undefined
+let ensureVisibleTimer: number | undefined
+
+function clearGateTimers() {
+  if (expandCompactTimer !== undefined) {
+    window.clearTimeout(expandCompactTimer)
+    expandCompactTimer = undefined
+  }
+  if (ensureVisibleTimer !== undefined) {
+    window.clearTimeout(ensureVisibleTimer)
+    ensureVisibleTimer = undefined
+  }
+}
+
+function ensureGateControlsVisible() {
+  const scrollEl = gateScrollRef.value
+  const submitEl = submitBtnRef.value
+  if (!scrollEl || !submitEl) return
+  if (scrollEl.scrollHeight <= scrollEl.clientHeight) return
+
+  const scrollRect = scrollEl.getBoundingClientRect()
+  const submitRect = submitEl.getBoundingClientRect()
+  const bottomPadding = 12
+  const overflowBottom = submitRect.bottom - (scrollRect.bottom - bottomPadding)
+
+  if (overflowBottom > 0) {
+    let targetScrollTop = scrollEl.scrollTop + overflowBottom
+    const inputEl = codeInputRef.value
+    if (inputEl) {
+      const inputRect = inputEl.getBoundingClientRect()
+      const maxScrollToKeepInputVisible =
+        scrollEl.scrollTop + (inputRect.top - (scrollRect.top + 8))
+      targetScrollTop = Math.min(targetScrollTop, Math.max(0, maxScrollToKeepInputVisible))
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    scrollEl.scrollTo({
+      top: targetScrollTop,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    })
+  }
+}
+
+function scheduleEnsureGateControlsVisible() {
+  if (ensureVisibleTimer !== undefined) {
+    window.clearTimeout(ensureVisibleTimer)
+    ensureVisibleTimer = undefined
+  }
+  void nextTick(() => {
+    ensureGateControlsVisible()
+  })
+  ensureVisibleTimer = window.setTimeout(() => {
+    ensureVisibleTimer = undefined
+    ensureGateControlsVisible()
+  }, 260)
+}
+
+function updateGateViewport() {
+  if (isUnlocked.value) {
+    clearGateTimers()
+    gateViewportHeight.value = null
+    gateViewportOffsetTop.value = 0
+    isGateCompact.value = false
+    return
+  }
+
+  const vv = window.visualViewport
+  const scale = vv?.scale ?? 1
+  if (scale > 1.02) {
+    gateViewportHeight.value = null
+    gateViewportOffsetTop.value = 0
+    return
+  }
+
+  const width = vv ? vv.width : window.innerWidth
+  const height = vv ? vv.height : window.innerHeight
+  const offsetTop = vv ? vv.offsetTop : 0
+
+  if (lastViewportWidth === 0 || Math.abs(width - lastViewportWidth) > 20) {
+    lastViewportWidth = width
+    baselineViewportHeight = Math.max(window.innerHeight, height)
+  } else if (height > baselineViewportHeight) {
+    baselineViewportHeight = height
+  }
+
+  const keyboardOpen = baselineViewportHeight - height > KEYBOARD_OPEN_DELTA
+  const shouldBeCompact = height < COMPACT_HEIGHT_THRESHOLD || (keyboardOpen && height < 660)
+
+  if (vv && (Math.abs(height - window.innerHeight) > 1 || offsetTop > 1)) {
+    gateViewportHeight.value = Math.round(height)
+    gateViewportOffsetTop.value = Math.max(0, Math.round(offsetTop))
+  } else {
+    gateViewportHeight.value = null
+    gateViewportOffsetTop.value = 0
+  }
+
+  if (shouldBeCompact) {
+    if (expandCompactTimer !== undefined) {
+      window.clearTimeout(expandCompactTimer)
+      expandCompactTimer = undefined
+    }
+    isGateCompact.value = true
+    scheduleEnsureGateControlsVisible()
+  } else if (isGateCompact.value && expandCompactTimer === undefined) {
+    // Retrasar ligeramente la expansión evita que el botón se mueva al tocar "Ingresar"
+    expandCompactTimer = window.setTimeout(() => {
+      expandCompactTimer = undefined
+      isGateCompact.value = false
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0)
+      }
+    }, 140)
+  }
+}
+
+function handleCodeInputFocus() {
+  updateGateViewport()
+  scheduleEnsureGateControlsVisible()
+}
+
 function handleSubmit() {
   const trimmed = codeInput.value.trim()
   if (!trimmed) {
     formError.value = 'Por favor escribe la clave de acceso.'
+    scheduleEnsureGateControlsVisible()
     return
   }
   if (!isValidAccessCode(trimmed)) {
     formError.value = 'Clave incorrecta. Intenta con las primeras letras de la novia y el novio.'
+    scheduleEnsureGateControlsVisible()
     return
   }
+  codeInputRef.value?.blur()
   formError.value = ''
   isUnlocked.value = true
   activeTab.value = 'ticket'
   syncUnlockedToUrl(true)
+  window.scrollTo(0, 0)
 }
 
 function handlePopState() {
@@ -67,12 +209,34 @@ function handlePopState() {
   formError.value = ''
 }
 
+watch(isUnlocked, (unlocked) => {
+  if (!unlocked) {
+    lastViewportWidth = 0
+    void nextTick(() => {
+      updateGateViewport()
+    })
+  } else {
+    clearGateTimers()
+    gateViewportHeight.value = null
+    gateViewportOffsetTop.value = 0
+    isGateCompact.value = false
+  }
+})
+
 onMounted(() => {
   window.addEventListener('popstate', handlePopState)
+  window.addEventListener('resize', updateGateViewport)
+  window.visualViewport?.addEventListener('resize', updateGateViewport)
+  window.visualViewport?.addEventListener('scroll', updateGateViewport)
+  updateGateViewport()
 })
 
 onBeforeUnmount(() => {
+  clearGateTimers()
   window.removeEventListener('popstate', handlePopState)
+  window.removeEventListener('resize', updateGateViewport)
+  window.visualViewport?.removeEventListener('resize', updateGateViewport)
+  window.visualViewport?.removeEventListener('scroll', updateGateViewport)
 })
 </script>
 
@@ -80,54 +244,78 @@ onBeforeUnmount(() => {
   <PaperTexture />
 
   <!-- Pantalla de acceso -->
-  <main v-if="!isUnlocked" class="gate-screen">
+  <main
+    v-if="!isUnlocked"
+    class="gate-screen"
+    :class="{ 'gate-screen--compact': isGateCompact }"
+    :style="gateScreenStyle"
+  >
     <SectionAtmosphere />
 
-    <div class="gate-container fade-up">
-      <p class="gate-monogram">K &amp; D</p>
-      <p class="eyebrow gate-eyebrow">Pase de invitado</p>
-      <h1 class="gate-title">
-        Kamila <span class="gate-amp">&amp;</span> David
-      </h1>
-      <p class="gate-meta">
-        <span>12 de diciembre de 2026</span>
-        <span aria-hidden="true" class="gate-dot" />
-        <span>Cocoyoc, Morelos</span>
-      </p>
+    <div ref="gateScrollRef" class="gate-scroll">
+      <div class="gate-container fade-up">
+        <header class="gate-header">
+          <div class="gate-header-extra">
+            <div class="gate-header-extra__inner">
+              <p class="gate-monogram">K &amp; D</p>
+              <p class="eyebrow gate-eyebrow">Pase de invitado</p>
+            </div>
+          </div>
 
-      <EditorialDivider class="gate-divider" />
+          <h1 class="gate-title">
+            Kamila <span class="gate-amp">&amp;</span> David
+          </h1>
 
-      <form class="editorial-card gate-card" novalidate @submit.prevent="handleSubmit">
-        <label for="invite-code" class="gate-label">
-          Clave de acceso
-        </label>
-        <p class="gate-hint">
-          Primeras letras de los nombres de la novia y el novio
-        </p>
+          <div class="gate-header-extra">
+            <div class="gate-header-extra__inner">
+              <p class="gate-meta">
+                <span>12 de diciembre de 2026</span>
+                <span aria-hidden="true" class="gate-dot" />
+                <span>Cocoyoc, Morelos</span>
+              </p>
 
-        <input
-          id="invite-code"
-          v-model="codeInput"
-          type="text"
-          autocomplete="off"
-          autocapitalize="characters"
-          placeholder="••"
-          required
-          class="paper-input gate-input"
-          :class="{ 'paper-input--error': formError }"
-          :aria-invalid="Boolean(formError)"
-          :aria-describedby="formError ? 'invite-code-error' : undefined"
-          @input="formError = ''"
-        />
+              <EditorialDivider class="gate-divider" />
+            </div>
+          </div>
+        </header>
 
-        <p v-if="formError" id="invite-code-error" role="alert" class="gate-error">
-          {{ formError }}
-        </p>
+        <form class="editorial-card gate-card" novalidate @submit.prevent="handleSubmit">
+          <label for="invite-code" class="gate-label">
+            Clave de acceso
+          </label>
+          <p class="gate-hint">
+            Primeras letras de los nombres de la novia y el novio
+          </p>
 
-        <button type="submit" class="paper-btn gate-submit">
-          Ingresar
-        </button>
-      </form>
+          <input
+            ref="codeInputRef"
+            id="invite-code"
+            v-model="codeInput"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="••"
+            required
+            class="paper-input gate-input"
+            :class="{ 'paper-input--error': formError }"
+            :aria-invalid="Boolean(formError)"
+            :aria-describedby="formError ? 'invite-code-error' : undefined"
+            @focus="handleCodeInputFocus"
+            @input="formError = ''"
+          />
+
+          <p v-if="formError" id="invite-code-error" role="alert" class="gate-error">
+            {{ formError }}
+          </p>
+
+          <button ref="submitBtnRef" type="submit" class="paper-btn gate-submit">
+            Ingresar
+          </button>
+        </form>
+      </div>
     </div>
   </main>
 
@@ -170,21 +358,50 @@ onBeforeUnmount(() => {
 <style scoped>
 /* === Pantalla de código de invitación === */
 .gate-screen {
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 100%;
   overflow: hidden;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+}
+
+.gate-scroll {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
   padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  transition: padding 0.24s var(--ease-editorial);
 }
 
 .gate-container {
-  position: relative;
-  z-index: 10;
   width: 100%;
   max-width: 26rem;
+  margin: auto;
   text-align: center;
+}
+
+.gate-header-extra {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.24s var(--ease-editorial),
+    opacity 0.2s var(--ease-editorial);
+}
+
+.gate-header-extra__inner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .gate-monogram {
@@ -205,6 +422,9 @@ onBeforeUnmount(() => {
   line-height: 1.02;
   letter-spacing: -0.015em;
   color: var(--ink);
+  transition:
+    margin-top 0.24s var(--ease-editorial),
+    font-size 0.24s var(--ease-editorial);
 }
 
 .gate-amp {
@@ -240,6 +460,9 @@ onBeforeUnmount(() => {
   margin-top: 1.35rem;
   padding: 1.5rem 1.35rem;
   text-align: left;
+  transition:
+    margin-top 0.24s var(--ease-editorial),
+    padding 0.24s var(--ease-editorial);
 }
 
 .gate-label {
@@ -275,6 +498,114 @@ onBeforeUnmount(() => {
 .gate-submit {
   margin-top: 1rem;
   width: 100%;
+}
+
+/* Modo compacto al abrir el teclado o en pantallas bajas para mantener visible el botón */
+.gate-screen--compact .gate-scroll {
+  padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0.75rem;
+}
+
+.gate-screen--compact .gate-header-extra {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gate-screen--compact .gate-title {
+  margin-top: 0;
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  line-height: 1.05;
+}
+
+.gate-screen--compact .gate-card {
+  margin-top: 0.65rem;
+  padding: 0.9rem 1.1rem;
+}
+
+.gate-screen--compact .gate-label {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.gate-screen--compact .gate-hint {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.gate-screen--compact .gate-input {
+  margin-top: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 1.15rem;
+}
+
+.gate-screen--compact .gate-error {
+  margin-top: 0.35rem;
+  line-height: 1.35;
+}
+
+.gate-screen--compact .gate-submit {
+  margin-top: 0.65rem;
+  padding: 0.65rem 1.5rem;
+}
+
+@media (max-height: 580px) {
+  .gate-scroll {
+    padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0.75rem;
+  }
+
+  .gate-header-extra {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .gate-title {
+    margin-top: 0;
+    font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+    line-height: 1.05;
+  }
+
+  .gate-card {
+    margin-top: 0.65rem;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .gate-label {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+
+  .gate-hint {
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .gate-input {
+    margin-top: 0.55rem;
+    padding: 0.55rem 0.9rem;
+    font-size: 1.15rem;
+  }
+
+  .gate-error {
+    margin-top: 0.35rem;
+    line-height: 1.35;
+  }
+
+  .gate-submit {
+    margin-top: 0.65rem;
+    padding: 0.65rem 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-scroll,
+  .gate-header-extra,
+  .gate-title,
+  .gate-card {
+    transition: none;
+  }
 }
 
 /* === App Shell sin scroll === */
