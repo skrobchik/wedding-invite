@@ -9,16 +9,22 @@ import Map from './components/Map.vue'
 
 type TabKey = 'ticket' | 'itinerary' | 'map'
 
+const ACCESS_CODE_ENABLED = false
+const TICKET_SCREEN_ENABLED = false
+
 const CODE_QUERY_PARAM = 'code'
 const ACCESS_CODE = 'kd'
 const COMPACT_HEIGHT_THRESHOLD = 580
 const KEYBOARD_OPEN_DELTA = 120
 
-const tabs: { key: TabKey; label: string }[] = [
+const allTabs: { key: TabKey; label: string }[] = [
   { key: 'ticket', label: 'Boleto' },
   { key: 'itinerary', label: 'Itinerario' },
   { key: 'map', label: 'Asientos' },
 ]
+
+const tabs = allTabs.filter((tab) => TICKET_SCREEN_ENABLED || tab.key !== 'ticket')
+const defaultTab: TabKey = TICKET_SCREEN_ENABLED ? 'ticket' : 'itinerary'
 
 function isValidAccessCode(value: string): boolean {
   return value.trim().toLowerCase() === ACCESS_CODE
@@ -43,9 +49,9 @@ function syncUnlockedToUrl(unlocked: boolean) {
   }
 }
 
-const activeTab = ref<TabKey>('ticket')
+const activeTab = ref<TabKey>(defaultTab)
 const codeInput = ref('')
-const isUnlocked = ref(readUnlockedFromUrl())
+const isUnlocked = ref(!ACCESS_CODE_ENABLED || readUnlockedFromUrl())
 const formError = ref('')
 
 const gateScrollRef = ref<HTMLElement | null>(null)
@@ -199,13 +205,13 @@ function handleSubmit() {
   codeInputRef.value?.blur()
   formError.value = ''
   isUnlocked.value = true
-  activeTab.value = 'ticket'
+  activeTab.value = defaultTab
   syncUnlockedToUrl(true)
   window.scrollTo(0, 0)
 }
 
 function handlePopState() {
-  isUnlocked.value = readUnlockedFromUrl()
+  isUnlocked.value = !ACCESS_CODE_ENABLED || readUnlockedFromUrl()
   formError.value = ''
 }
 
@@ -245,7 +251,7 @@ onBeforeUnmount(() => {
 
   <!-- Pantalla de acceso -->
   <main
-    v-if="!isUnlocked"
+    v-if="ACCESS_CODE_ENABLED && !isUnlocked"
     class="gate-screen"
     :class="{ 'gate-screen--compact': isGateCompact }"
     :style="gateScreenStyle"
@@ -324,7 +330,7 @@ onBeforeUnmount(() => {
     <SectionAtmosphere />
 
     <main class="main-stage">
-      <div v-show="activeTab === 'ticket'" class="stage-view fade-up">
+      <div v-if="TICKET_SCREEN_ENABLED" v-show="activeTab === 'ticket'" class="stage-view fade-up">
         <Ticket />
       </div>
       <div v-show="activeTab === 'itinerary'" class="stage-view fade-up">
@@ -654,7 +660,8 @@ onBeforeUnmount(() => {
 .bottom-dock__pill {
   pointer-events: auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   width: 100%;
   max-width: 22rem;
   gap: 0.25rem;
